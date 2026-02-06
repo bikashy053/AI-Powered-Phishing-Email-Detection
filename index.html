@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI-Powered Phishing Email Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1f3c6e;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        textarea {
+            width: 80%;
+            height: 200px;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: gold;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .safe { background-color: #2ecc71; }
+        .phishing { background-color: #e74c3c; }
+
+        .risk-container {
+            width: 80%;
+            margin: 15px auto;
+            background: #ddd;
+            border-radius: 10px;
+        }
+
+        .risk-bar {
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, green, yellow, red);
+        }
+
+        .reasons {
+            text-align: left;
+            width: 60%;
+            margin: 10px auto;
+            background: #ffffff22;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        #loader {
+            display: none;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        footer {
+            margin-top: 40px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+    </style>
+
+    <script>
+        function showLoader() {
+            document.getElementById("loader").style.display = "block";
+        }
+
+        function fillPhishing() {
+            document.getElementById("email").value =
+                "URGENT: Your account will be suspended! Click here to verify your password immediately.";
+        }
+
+        function fillSafe() {
+            document.getElementById("email").value =
+                "Hi team, please find the meeting notes attached. Let me know if you have any questions.";
+        }
+    </script>
+</head>
+<body>
+
+    <h1>🤖 AI-Powered Phishing Email Detection</h1>
+    <p>BERT Transformer Model for Email Security</p>
+
+    <form action="/predict" method="POST" onsubmit="showLoader()">
+        <textarea id="email" name="email" placeholder="Paste email content here..."></textarea><br>
+        <button type="submit">Analyze Email</button>
+    </form>
+
+    <div id="loader">Analyzing with AI model...</div>
+
+    <br>
+    <button onclick="fillPhishing()">Load Phishing Example</button>
+    <button onclick="fillSafe()">Load Safe Example</button>
+
+    {% if prediction %}
+        <div class="result-box {{ 'safe' if prediction == 'Legitimate Email' else 'phishing' }}">
+            {{ prediction }} (Risk Score: {{ score|round(2) }})
+        </div>
+
+        <div class="risk-container">
+            <div class="risk-bar" style="width: {{ score*100 }}%"></div>
+        </div>
+        <p>Model Confidence: {{ (score*100)|round(1) }}%</p>
+
+        {% if reasons %}
+        <div class="reasons">
+            <strong>Detected Suspicious Indicators:</strong>
+            <ul>
+                {% for reason in reasons %}
+                    <li>{{ reason }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    {% endif %}
+
+    <footer>
+        AI Model: BERT Transformer | Backend: Flask | ML Framework: PyTorch  
+    </footer>
+
+</body>
+</html>
